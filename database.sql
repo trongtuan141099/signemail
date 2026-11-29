@@ -111,3 +111,13 @@ CREATE TABLE IF NOT EXISTS traffic_paths (
     entity TEXT PRIMARY KEY,
     path TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS traffic_measurements (
+    token TEXT PRIMARY KEY, day TEXT NOT NULL, entity TEXT NOT NULL,
+    created INTEGER NOT NULL, seconds INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS traffic_measurements_created ON traffic_measurements(created);
+CREATE TABLE IF NOT EXISTS traffic_engagement (
+    day TEXT NOT NULL, entity TEXT NOT NULL, samples INTEGER NOT NULL DEFAULT 0,
+    seconds INTEGER NOT NULL DEFAULT 0, engaged INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(day,entity)
+);

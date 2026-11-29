@@ -4,7 +4,7 @@ require __DIR__ . '/layout.php';
 $path = linkto('chu-ky-viet-tay.php');
 $name = 'Công cụ tạo chữ ký viết tay online miễn phí';
 $description = 'Vẽ chữ ký bằng chuột hoặc ngón tay, hoặc tạo chữ ký theo tên với 16 mẫu. Chọn màu mực, tải PNG nền trong suốt để chèn vào Gmail, Outlook, Word hoặc PDF.';
-page_header($name . ' | SignEmail', $description, 'handwriting', $path, '', '', [
+page_header($name . ' | SignEmail', $description, 'handwriting', $path, '', 'handwriting', [
     '@context' => 'https://schema.org',
     '@type' => 'WebApplication',
     'name' => $name,

@@ -5,7 +5,8 @@ require_once __DIR__ . '/tracker.php';
 
 function page_header(string $title, string $description, string $active = '', string $canonical = '', string $image = '', string $activity = '', ?array $structuredData = null): void
 {
-    if ($activity !== '') track_page($activity, $activity === 'blog' ? linkto('blog.php') : $canonical);
+    $measurement = $activity !== '' ? track_page($activity, $activity === 'blog' ? linkto('blog.php') : $canonical) : null;
+    if ($measurement !== null) header('Cache-Control: private, no-store');
     header('Content-Type: text/html; charset=UTF-8');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -34,13 +35,18 @@ function page_header(string $title, string $description, string $active = '', st
     <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script defer src="<?= h(asset_url('assets/site.js')) ?>"></script>
 </head>
-<body data-activity-url="<?= h(linkto('activity.php')) ?>" data-activity-page="<?= h($activity) ?>">
+<body data-activity-url="<?= h(linkto('activity.php')) ?>" data-activity-page="<?= h($activity) ?>" data-measurement="<?= h($measurement ?? '') ?>">
 <header class="site-header">
     <div class="shell site-nav">
         <a class="brand" href="<?= h(linkto()) ?>"><img class="brand-icon" src="<?= h(linkto('assets/sign-mark.png')) ?>" width="36" height="36" alt="">Sign<span>Email</span></a>
         <nav aria-label="Điều hướng chính">
             <a <?= $active === 'tool' ? 'aria-current="page"' : '' ?> href="<?= h(linkto()) ?>">Trình tạo</a>
-            <a data-open-handwriting <?= $active === 'handwriting' ? 'aria-current="page"' : '' ?> href="<?= h(linkto('chu-ky-viet-tay.php')) ?>">Ký tay</a>
+            <details class="utility-nav"><summary>Công cụ tiện ích</summary><div class="utility-links">
+                <a data-open-handwriting href="<?= h(linkto('chu-ky-viet-tay.php')) ?>">Tạo chữ ký viết tay</a>
+                <?php foreach (['qr'=>'Tạo mã QR','barcode'=>'Tạo mã vạch','vcard'=>'Thiết kế danh thiếp điện tử'] as $tab=>$label): ?>
+                <a href="<?= h(linkto('qr-barcode-vcard.php#'.$tab)) ?>"><?= h($label) ?></a>
+                <?php endforeach; ?>
+            </div></details>
             <a <?= $active === 'blog' ? 'aria-current="page"' : '' ?> href="<?= h(linkto('blog.php')) ?>">Cẩm nang</a>
         </nav>
         <a class="button button-small nav-action" href="<?= h(linkto('#editor')) ?>">Tạo chữ ký</a>

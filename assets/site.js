@@ -1,7 +1,43 @@
 (() => {
     'use strict';
+    const utilityMenu = document.querySelector('.utility-nav');
+    if (utilityMenu) {
+        document.addEventListener('click', event => {
+            if (!utilityMenu.contains(event.target) || event.target.closest('a')) utilityMenu.open = false;
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && utilityMenu.open) {
+                utilityMenu.open = false;
+                utilityMenu.querySelector('summary').focus();
+            }
+        });
+    }
 
     const endpoint = document.body.dataset.activityUrl;
+    const measurement = document.body.dataset.measurement;
+    if (measurement && endpoint) {
+        let elapsed = 0;
+        let since = document.hidden ? null : performance.now();
+        function report() {
+            if (since !== null) {
+                const now = performance.now();
+                elapsed += now - since;
+                since = now;
+            }
+            const seconds = Math.min(86400, Math.floor(elapsed / 1000));
+            if (seconds) fetch(endpoint, {
+                method:'POST', keepalive:true, headers:{'X-SignEmail-Event':'1'},
+                body:new URLSearchParams({event:'duration',entity:measurement,seconds})
+            }).catch(() => {});
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) { report(); since = null; }
+            else since = performance.now();
+        });
+        window.addEventListener('pagehide', () => { report(); since = null; });
+        window.addEventListener('pageshow', () => { if (!document.hidden && since === null) since = performance.now(); });
+        setInterval(() => { if (since !== null) report(); }, 15000);
+    }
     const picked = new Set();
     function record(event, entity) {
         if (!endpoint || !entity) return;
