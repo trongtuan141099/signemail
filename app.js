@@ -47,6 +47,7 @@
     };
 
     let selected = curated[0];
+    let insertedCard = null;
     const initialLimit = () => window.matchMedia('(max-width: 540px)').matches ? 2 : 4;
     let visibleLimit = initialLimit();
     let exampleMode = true;
@@ -104,6 +105,7 @@
 
     function readFields(model) {
         const values = Object.fromEntries(fields.map((field) => [field.dataset.field, field.value.trim()]));
+        values.card = insertedCard;
         return renderValues(model, values);
     }
 
@@ -248,6 +250,25 @@
             if (values.motion_url && !model.html.includes('{{motion_url}}')) {
                 appendSignatureImage(table, values.motion_url, values.motion_width, values.motion_height, '', -1);
             }
+            if (values.card) {
+                const wrapper = document.createElement('table');
+                wrapper.setAttribute('role','presentation');
+                wrapper.cellPadding = wrapper.cellSpacing = '0';
+                wrapper.style.cssText = 'border:0;border-collapse:collapse';
+                table.replaceWith(wrapper);
+                const row = wrapper.insertRow();
+                row.insertCell().append(table);
+                const cell = row.insertCell();
+                cell.style.cssText = 'vertical-align:top;text-align:right;padding-left:12px';
+                const link = document.createElement('a');
+                link.href = values.card.link;
+                const img = document.createElement('img');
+                img.src = values.card.src;
+                img.width = img.height = values.card.width;
+                img.style.cssText = 'display:block;border:0';
+                img.alt = 'Quét để lưu danh bạ';
+                link.append(img);cell.append(link);
+            }
         }
         return fragment;
     }
@@ -269,7 +290,7 @@
         const personal = selected && readFields(selected);
         const data = personal ? (exampleMode ? exampleFields(selected) : draftPreview(selected, personal)) : null;
         if (data) signature.append(buildSignature(selected, data));
-        const hasProfile = personal && ['full_name','company','job_title','phone','email','website','address','logo_url','avatar_url','handwriting_url','banner_url','social_icons','cta_url','greeting'].some((key) => personal[key]);
+        const hasProfile = insertedCard || personal && ['full_name','company','job_title','phone','email','website','address','logo_url','avatar_url','handwriting_url','banner_url','social_icons','cta_url','greeting'].some((key) => personal[key]);
         byId('mail-signoff').hidden = !!data?.greeting;
         byId('example-fill-label').hidden = exampleMode;
         byId('selected-preview').textContent = selected ? selected.name + ' · ' + selected.style : 'Chưa có mẫu để xem';
@@ -725,16 +746,45 @@
     document.addEventListener('signemail:handwriting', event => {
         if (insertHandwriting(event.detail)) event.preventDefault();
     });
-    for (const link of document.querySelectorAll('[data-open-handwriting]')) {
-        link.addEventListener('click', event => {
-            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-            if (window.open(link.href, '_blank')) event.preventDefault();
-        });
+    const toolDialog = byId('image-tool-dialog');
+    const frame = toolDialog.querySelector('iframe');
+    const projectUrl = new URL(config.upload,location.href);
+    for (const button of document.querySelectorAll('[data-image-tool]')) {
+        button.onclick = () => {
+            const tool = new URL(button.dataset.imageTool,projectUrl);
+            tool.searchParams.set('editor','1');
+            byId('image-tool-title').textContent = button.textContent.replace(/^\+ /,'');
+            frame.title = byId('image-tool-title').textContent;
+            frame.src = tool.href;
+            toolDialog.showModal();
+        };
     }
+    toolDialog.addEventListener('close',()=>frame.removeAttribute('src'));
+    window.addEventListener('message',event=>{
+        if (!toolDialog.open || event.origin!==location.origin || event.source!==frame.contentWindow) return;
+        const data=event.data;
+        if(data?.type==='signemail:ink' && insertHandwriting(data.filename)) toolDialog.close();
+        if(data?.type==='signemail:card-ready'){
+            const profile={};
+            for(const [key,field] of Object.entries({name:'full_name',title:'job_title',company:'company',email:'email',phone:'phone',website:'website',address:'address',facebook:'social_facebook',zalo:'social_zalo',linkedin:'social_linkedin'}))
+                profile[key]=fields.find(input=>input.dataset.field===field)?.value || '';
+            frame.contentWindow.postMessage({type:'signemail:profile',profile},location.origin);
+        }
+        if(data?.type==='signemail:card' && Number.isInteger(data.size) && data.size>=21 && data.size<=177 && /^[A-Za-z0-9_-]{1,5222}$/.test(data.bits)){
+            const link = new URL('vcard.php',projectUrl);
+            if(typeof data.link!=='string' || !data.link.startsWith(link.href+'#data=')) return;
+            const src = new URL('vcard-qr-image.php',projectUrl);
+            src.searchParams.set('n',data.size);src.searchParams.set('b',data.bits);
+            insertedCard={src:src.href,link:data.link,width:Math.max(100,2*(data.size+8))};
+            byId('remove-card-qr').hidden=false;
+            exampleMode=false;render();toolDialog.close();
+        }
+    });
+    byId('remove-card-qr').onclick=()=>{insertedCard=null;byId('remove-card-qr').hidden=true;render()};
     if (location.hash.startsWith('#ink=') && insertHandwriting(location.hash.slice(5))) {
         history.replaceState(null, '', '#editor');
     } else if (location.hash === '#chu-ky-viet-tay') {
-        location.replace(document.querySelector('[data-open-handwriting]').href);
+        location.replace(new URL('chu-ky-viet-tay.php',projectUrl));
     }
     drawTemplates();
     render();

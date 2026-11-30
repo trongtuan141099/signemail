@@ -53,12 +53,13 @@ tt_input('c-color','Màu chủ đạo','#0d9488','color','');
 </div></fieldset></section></div>
 <aside class="q-proof"><h2>Xem trước &amp; tải xuống</h2><div class="q-output" id="artwork"></div><div id="card-wrap" hidden><?php tt_card_markup(); ?></div><p role="status" aria-live="polite" class="q-error" id="feedback"></p>
 <div class="q-buttons"><button id="card-download" hidden disabled>Tải ảnh danh thiếp PNG</button><button id="png" disabled>Tải PNG</button><button id="svg" disabled>Tải SVG</button><button id="copy-link" hidden disabled>Sao chép link danh thiếp</button></div><p id="link-fallback" hidden class="q-field"><label for="share-url">Liên kết để sao chép</label><input readonly id="share-url"></p>
+<button type="button" class="button" id="insert-card-qr" hidden>Chèn QR vào chữ ký email</button>
 <section id="scan-preview" hidden aria-labelledby="scan-heading"><h3 id="scan-heading" style="font-weight:650;padding:12px 0">Xem giao diện điện thoại sau khi quét QR</h3>
 <div id="scan-screen"></div><a id="scan-link" target="_blank" rel="noopener noreferrer">Mở danh thiếp trong tab mới ↗</a></section>
 </aside></div>
 
 <article class="q-guide"><h2>Cách tạo mã QR, mã vạch và danh thiếp dùng trong công việc</h2>
-<h3>Thông tin vCard được lưu ở đâu?</h3><p><strong>TT-Hub không lưu hồ sơ danh thiếp trên máy chủ.</strong> Khi bạn chọn mẫu, trình duyệt nén họ tên, thông tin liên hệ và thiết kế vào phần sau dấu # của liên kết. Khi khách quét mã QR, điện thoại đọc phần này để hiển thị danh thiếp. Khách có thể gọi điện, nhắn Zalo hoặc lưu tệp .vcf vào danh bạ.</p><p>Hãy chọn những thông tin bạn muốn công khai. Ai có ảnh QR hoặc liên kết đều có thể đọc và chuyển tiếp danh thiếp. Để đổi số điện thoại sau khi in, bạn cần tạo liên kết mới và thay mã QR trên tài liệu đang sử dụng.</p>
+<h3>Thông tin vCard được lưu ở đâu?</h3><p><strong>TT-Hub không lưu hồ sơ danh thiếp trên máy chủ.</strong> Khi bạn chọn mẫu, trình duyệt nén họ tên, thông tin liên hệ và thiết kế vào phần sau dấu # của liên kết. Khi khách quét mã QR, điện thoại đọc phần này để hiển thị danh thiếp. Khách có thể gọi điện, nhắn Zalo hoặc lưu tệp .vcf vào danh bạ.</p><p>Khi chèn QR vào chữ ký email, địa chỉ ảnh chứa các ô đen trắng của mã. Máy chủ dựng PNG từ địa chỉ này khi người nhận tải ảnh. Đường dẫn ảnh có thể xuất hiện trong nhật ký truy cập của hosting.</p><p>Hãy chọn những thông tin bạn muốn công khai. Ai có ảnh QR hoặc liên kết đều có thể đọc và chuyển tiếp danh thiếp. Để đổi số điện thoại sau khi in, bạn cần tạo liên kết mới và thay mã QR trên tài liệu đang sử dụng.</p>
 <h3>Chọn mã theo việc người nhận cần làm</h3><p>Nếu muốn khách mở thực đơn, chọn URL và dán đường dẫn đến trang thực đơn đang hoạt động. Nếu chỉ cần gửi một chỉ dẫn ngắn, chọn Văn bản để nội dung nằm ngay trong mã. Với Email, Điện thoại và SMS, camera có thể mở ứng dụng tương ứng và điền sẵn thông tin. Hãy quét thử bằng một điện thoại khác để kiểm tra người nhận, dấu tiếng Việt và nội dung trước khi in.</p>
 <h3>Chia sẻ Wi-Fi và thông tin chuyển khoản</h3><p>Ở quầy tiếp khách, mã Wi-Fi giúp khách kết nối mà không phải gõ từng ký tự. Nhập đúng tên mạng, kể cả chữ hoa, rồi chọn kiểu bảo mật và mật khẩu. Nên dùng mạng dành riêng cho khách vì bất kỳ ai chụp được mã đều có thể đọc thông tin kết nối. Với VietQR, nhập mã BIN của ngân hàng thụ hưởng và số tài khoản. Có thể để trống số tiền nếu khách tự nhập. Mở ứng dụng ngân hàng, quét thử và đối chiếu tên chủ tài khoản, số tiền và lời nhắn trước khi xác nhận.</p>
 <h3>Thiết kế QR dễ đọc khi in</h3><p>Chọn chấm đậm trên nền trắng và giữ khoảng trống quanh bốn cạnh mã. Nếu dùng gradient, hãy chọn hai màu đều đủ đậm. Logo nhỏ ở giữa giúp nhận diện thương hiệu, còn dòng chữ dưới khung cho khách biết họ sẽ mở gì. Tải PNG để gửi qua tin nhắn hoặc chèn vào tài liệu. Khi giao file cho nhà in, chọn SVG để có thể phóng lớn mà đường viền vẫn sắc nét. Kiểm tra bản in ở đúng kích thước sử dụng thực tế.</p>
@@ -151,6 +152,38 @@ document.addEventListener('DOMContentLoaded',()=>{
    page.hash='data='+LZString.compressToEncodedURIComponent(JSON.stringify(compact));return page.href;
  }
  const buttons=['png','svg','card-download','copy-link'];
+ const inEditor=location.search==='?editor=1' && window.parent!==window;
+ if(inEditor){
+   window.addEventListener('message',event=>{
+     if(event.origin!==location.origin || event.source!==parent || event.data?.type!=='signemail:profile')return;
+     for(const key of Object.keys(cardFields))$('c-'+key).value=event.data.profile[key]||'';
+     refresh();
+   });
+   parent.postMessage({type:'signemail:card-ready'},location.origin);
+ }
+ $('insert-card-qr').onclick=()=>{
+   try{
+     const img=document.querySelector('.card-qr img');
+     if(!result?.link || !img)return;
+     const canvas=document.createElement('canvas');canvas.width=canvas.height=1000;
+     const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,1000,1000);
+     const pixels=ctx.getImageData(0,0,1000,1000).data;
+     const dark=(x,y)=>pixels[4*(y*1000+x)]<100;
+     // The top row starts and ends with a seven-module finder pattern.
+     let top=0;while(top<1000 && !dark(top,top))top++;
+     let edge=top;while(edge<1000 && dark(edge,top))edge++;
+     let last=999;while(last>top && !dark(last,top))last--;
+     const pitch=(edge-top)/7,size=Math.round((last-top+1)/pitch);
+     required(Number.isInteger(size)&&size>=21&&size<=177&&(size-21)%4===0,'Không thể đọc hình QR. Hãy tạo lại mã.');
+     const bytes=new Uint8Array(Math.ceil(size*size/8));
+     for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+       const i=y*size+x;
+       if(dark(Math.floor(top+(x+.5)*pitch),Math.floor(top+(y+.5)*pitch)))bytes[i>>3]|=128>>(i%8);
+     }
+     const bits=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+     parent.postMessage({type:'signemail:card',link:result.link,size,bits},location.origin);
+   }catch(error){$('feedback').textContent=error.message}
+ };
  function showScanPreview(){
    const screen=$('scan-screen');
    const frame=document.createElement('iframe');frame.title='Danh thiếp người nhận thấy khi quét QR';
@@ -160,6 +193,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  function refresh(){
    const id=++generation;clearTimeout(timer);result=null;buttons.forEach(k=>$(k).disabled=true);
+   $('insert-card-qr').hidden=true;
    $('scan-preview').hidden=true;$('scan-screen').replaceChildren();$('scan-link').removeAttribute('href');
    $('artwork').replaceChildren();$('card-wrap').hidden=true;$('feedback').textContent='';$('link-fallback').hidden=true;
    $('artwork').hidden=tab==='vcard';for(const k of ['card-download','copy-link'])$(k).hidden=tab!=='vcard';
@@ -180,7 +214,7 @@ document.addEventListener('DOMContentLoaded',()=>{
        }
        else $('artwork').replaceChildren(svg);
        result={svg,link};buttons.forEach(k=>$(k).disabled=false);
-       if(c){$('scan-link').href=link;$('scan-preview').hidden=false;showScanPreview()}
+       if(c){$('insert-card-qr').hidden=!inEditor;$('scan-link').href=link;$('scan-preview').hidden=false;showScanPreview()}
      }catch(e){if(id===generation)$('feedback').textContent=e.message||'Không tạo được mã. Hãy rút gọn nội dung và thử lại.'}
    },140);
  }

@@ -41,16 +41,11 @@ function page_header(string $title, string $description, string $active = '', st
     <div class="shell site-nav">
         <a class="brand" href="<?= h(linkto()) ?>"><img class="brand-icon" src="<?= h(linkto('assets/sign-mark.png')) ?>" width="36" height="36" alt="">Sign<span>Email</span></a>
         <nav aria-label="Điều hướng chính">
-            <a <?= $active === 'tool' ? 'aria-current="page"' : '' ?> href="<?= h(linkto()) ?>">Trình tạo</a>
-            <details class="utility-nav"><summary>Công cụ tiện ích</summary><div class="utility-links">
-                <a data-open-handwriting href="<?= h(linkto('chu-ky-viet-tay.php')) ?>">Tạo chữ ký viết tay</a>
-                <?php foreach (['qr'=>'Tạo mã QR','barcode'=>'Tạo mã vạch','vcard'=>'Thiết kế danh thiếp điện tử'] as $tab=>$label): ?>
-                <a href="<?= h(linkto('qr-barcode-vcard.php#'.$tab)) ?>"><?= h($label) ?></a>
-                <?php endforeach; ?>
-            </div></details>
+            <a <?= $active === 'tool' ? 'aria-current="page"' : '' ?> href="<?= h(linkto('#editor')) ?>">Tạo chữ ký HTML</a>
+            <a <?= $active === 'handwriting' ? 'aria-current="page"' : '' ?> href="<?= h(linkto('chu-ky-viet-tay.php')) ?>">Chữ ký viết tay</a>
+            <a <?= $activity === 'qr-tools' ? 'aria-current="page"' : '' ?> href="<?= h(linkto('qr-barcode-vcard.php#vcard')) ?>">Tạo QR vCard</a>
             <a <?= $active === 'blog' ? 'aria-current="page"' : '' ?> href="<?= h(linkto('blog.php')) ?>">Cẩm nang</a>
         </nav>
-        <a class="button button-small nav-action" href="<?= h(linkto('#editor')) ?>">Tạo chữ ký</a>
     </div>
 </header>
     <?php ad('header');

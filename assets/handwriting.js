@@ -358,6 +358,10 @@ async function insertImage(file) {
     if (!response.ok) throw new Error(result.error || 'Không thể tải chữ ký lên.');
     const filename = new URL(result.url, location.href).pathname.split('/').pop();
     if (!/^[a-f0-9]{32}\.png$/.test(filename)) throw new Error('Đường dẫn ảnh chữ ký không hợp lệ.');
+    if (window.parent !== window && location.search === '?editor=1') {
+        window.parent.postMessage({type:'signemail:ink',filename},location.origin);
+        return;
+    }
     if (window.opener && !window.opener.closed) {
         try {
             const delivered = !window.opener.document.dispatchEvent(new CustomEvent('signemail:handwriting', {detail: filename, cancelable: true}));

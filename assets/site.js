@@ -1,18 +1,5 @@
 (() => {
     'use strict';
-    const utilityMenu = document.querySelector('.utility-nav');
-    if (utilityMenu) {
-        document.addEventListener('click', event => {
-            if (!utilityMenu.contains(event.target) || event.target.closest('a')) utilityMenu.open = false;
-        });
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && utilityMenu.open) {
-                utilityMenu.open = false;
-                utilityMenu.querySelector('summary').focus();
-            }
-        });
-    }
-
     const endpoint = document.body.dataset.activityUrl;
     const measurement = document.body.dataset.measurement;
     if (measurement && endpoint) {
