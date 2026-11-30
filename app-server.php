@@ -705,18 +705,13 @@ function ad(string $placement): bool
     $item = $query->fetch();
     if (!$item) return false;
     if ($item['mode'] === 'adsense' && $item['code'] !== '') {
-        static $loaded = false;
         try {
-            [$client, $attributes] = display_ad_parts($item['code']);
+            [, $attributes] = display_ad_parts($item['code']);
         } catch (InvalidArgumentException $error) {
             error_log($error->getMessage());
             return false;
         }
         echo '<aside class="ad-slot adsense-slot placement-' . h($placement) . '" aria-label="Quảng cáo"><small>Quảng cáo</small>';
-        if (!$loaded) {
-            echo '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . h($client) . '" crossorigin="anonymous"></script>';
-            $loaded = true;
-        }
         echo '<ins';
         foreach ($attributes as $key => $value) echo ' ' . $key . '="' . h($value) . '"';
         echo '></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></aside>';

@@ -14,6 +14,7 @@ function page_header(string $title, string $description, string $active = '', st
 <html lang="vi">
 <head>
     <meta charset="utf-8">
+    <?php require __DIR__ . '/header.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($title) ?></title>
     <meta name="description" content="<?= h($description) ?>">
