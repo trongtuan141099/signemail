@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /tao-chu-ky-email/admin/
+
+Sitemap: https://tt-hub.io.vn/tao-chu-ky-email/sitemap.xml

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/app-server.php';
+require_once __DIR__ . '/tracker.php';
 
 header('Cache-Control: no-store');
 
@@ -14,6 +15,10 @@ if (($_SERVER['HTTP_X_SIGNEMAIL_EVENT'] ?? '') !== '1') {
     exit;
 }
 
+if (traffic_excluded()) {
+    http_response_code(204);
+    exit;
+}
 $event = $_POST['event'] ?? null;
 $entity = $_POST['entity'] ?? null;
 if (!is_string($event) || !is_string($entity) || strlen($entity) > 150) {

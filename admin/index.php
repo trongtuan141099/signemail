@@ -75,6 +75,7 @@ admin_header('Tổng quan', 'index.php', $user);
 
 <section id="activity" class="admin-card admin-stack activity-report">
     <div class="admin-card-heading"><h2>Thống kê lượt truy cập (Traffic)</h2></div>
+    <p>Các lượt xem, thời gian xem, lượt chọn mẫu và lượt nhấp affiliate từ trình duyệt đang đăng nhập quản trị được loại khỏi số liệu mới.</p>
     <div class="traffic-cards">
     <?php foreach (['Hôm nay','Hôm qua','7 ngày gần nhất','Toàn thời gian'] as $i=>$label): ?>
         <div class="admin-card stat-card"><span><?= h($label) ?></span><strong><?= number_format((int)$totals[$i],0,',','.') ?></strong><small>Lượt xem trang</small></div>

@@ -23,6 +23,17 @@ function admin_https(): bool
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || getenv('SIGNEMAIL_FORCE_SECURE') === '1';
 }
 
+// The public tracker only needs an opt-out flag. Keep the login cookie under /admin/.
+function admin_traffic_cookie(bool $loggedIn): void
+{
+    if (!$loggedIn && !isset($_COOKIE['signemail_skip_stats'])) return;
+    $expires = $loggedIn ? min($_SESSION['last_seen'] + 1800, $_SESSION['authenticated_at'] + 28800) : time() - 3600;
+    setcookie('signemail_skip_stats', $loggedIn ? '1' : '', [
+        'expires'=>$expires, 'path'=>linkto(), 'httponly'=>true,
+        'secure'=>admin_https(), 'samesite'=>'Lax',
+    ]);
+}
+
 function admin_exists(): bool
 {
     return (bool) db()->query('SELECT 1 FROM admins LIMIT 1')->fetchColumn();
@@ -61,9 +72,11 @@ function new_admin_password_hash(array $input): string
 function admin_user(): ?array
 {
     if (!isset($_SESSION['admin'], $_SESSION['authenticated_at'], $_SESSION['last_seen'])) {
+        admin_traffic_cookie(false);
         return null;
     }
     if (time() - $_SESSION['last_seen'] > 1800 || time() - $_SESSION['authenticated_at'] > 28800) {
+        admin_traffic_cookie(false);
         $_SESSION = [];
         session_regenerate_id(true);
         return null;
@@ -72,11 +85,13 @@ function admin_user(): ?array
     $query->execute([$_SESSION['admin']]);
     $user = $query->fetch();
     if (!$user || !hash_equals($_SESSION['credential'], hash('sha256', $user['password_hash']))) {
+        admin_traffic_cookie(false);
         $_SESSION = [];
         session_regenerate_id(true);
         return null;
     }
     $_SESSION['last_seen'] = time();
+    admin_traffic_cookie(true);
     unset($user['password_hash']);
     return $user;
 }

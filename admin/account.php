@@ -29,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         session_regenerate_id(true);
         $_SESSION = [];
+        admin_traffic_cookie(false);
         flash('Đã đổi mật khẩu. Hãy đăng nhập lại bằng mật khẩu mới.');
         redirect(linkto('admin/login.php'));
     } catch (Throwable $failure) {

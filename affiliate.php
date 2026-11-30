@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/app-server.php';
+require_once __DIR__ . '/tracker.php';
 
 $slot = $_GET['slot'] ?? '';
 if (!is_string($slot) || !isset(placements()[$slot]) || $_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -13,7 +14,7 @@ $target = immediate_write($db, static function () use ($db, $slot): ?string {
     $query->execute([$slot]);
     $target = $query->fetchColumn();
     if (!is_string($target) || !web_url($target)) return null;
-    $db->prepare('UPDATE ads SET clicks=clicks+1 WHERE placement=?')->execute([$slot]);
+    if (!traffic_excluded()) $db->prepare('UPDATE ads SET clicks=clicks+1 WHERE placement=?')->execute([$slot]);
     return $target;
 });
 if ($target === null) {

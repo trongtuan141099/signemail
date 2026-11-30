@@ -46,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db->prepare('DELETE FROM login_attempts WHERE bucket=?')->execute([$ip]);
             session_regenerate_id(true);
             $_SESSION = ['admin' => $user['id'], 'authenticated_at' => $now, 'last_seen' => $now, 'credential' => hash('sha256', $hash)];
+            admin_traffic_cookie(true);
             redirect(linkto('admin/'));
         }
         $error = 'Tên đăng nhập hoặc mật khẩu không đúng.';

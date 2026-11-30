@@ -18,6 +18,8 @@ Có thể chạy PHP tích hợp ngay tại thư mục dự án để phát tri�
 
 ## Shared hosting
 
+Thống kê tự bỏ qua trình duyệt đã đăng nhập quản trị. Để bỏ qua cả khi đăng xuất, đặt `SIGNEMAIL_ANALYTICS_EXCLUDE_IPS` thành danh sách IP riêng của người quản trị, cách nhau bằng dấu phẩy. Bộ lọc so khớp địa chỉ mà máy chủ nhận trong `REMOTE_ADDR`. Trên hosting dùng proxy, chỉ cấu hình danh sách sau khi máy chủ đã khôi phục đúng IP khách; đưa IP chung của proxy vào danh sách sẽ loại cả khách khác.
+
 - Bật HTTPS, giữ các tệp .htaccess và bật mod_rewrite. Nếu máy chủ không hỗ trợ rewrite, đặt SIGNEMAIL_PRETTY_URLS=0 để dùng post.php?slug=.
 - Đặt SIGNEMAIL_ORIGIN thành origin HTTPS công khai, ví dụ https://chuky.example.com, để tạo canonical tuyệt đối và liên kết ảnh của chữ ký. Ảnh trên localhost chỉ mở được từ máy cài dự án.
 - Lần đầu mở **Quản trị** bằng HTTPS, website tự chuyển đến trang thiết lập và tạo tệp `storage/admin-setup-code.php`. Mở tệp bằng File Manager của hosting, sao chép mã một lần, rồi nhập tên đăng nhập và mật khẩu ngay trên trang thiết lập. Website xóa tệp mã khi tạo xong tài khoản. Không cần cấu hình `SIGNEMAIL_SETUP_TOKEN`. Nếu máy chủ dùng reverse proxy, có thể đặt `SIGNEMAIL_LOCAL_SETUP=0` và `SIGNEMAIL_FORCE_SECURE=1` sau khi đã cấu hình HTTPS đúng.

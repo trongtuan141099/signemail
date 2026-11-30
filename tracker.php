@@ -1,8 +1,24 @@
 <?php
 declare(strict_types=1);
 
+function traffic_excluded(): bool
+{
+    if (($_COOKIE['signemail_skip_stats'] ?? '') === '1') return true;
+    $configured = trim((string)getenv('SIGNEMAIL_ANALYTICS_EXCLUDE_IPS'));
+    $remote = $_SERVER['REMOTE_ADDR'] ?? '';
+    if ($configured === '' || !filter_var($remote, FILTER_VALIDATE_IP)) return false;
+    foreach (preg_split('/[\s,]+/', $configured) as $ip) {
+        if (filter_var($ip, FILTER_VALIDATE_IP) && inet_pton($ip) === inet_pton($remote)) return true;
+    }
+    return false;
+}
+
 function track_page(string $entity, string $path): ?string
 {
+    if (traffic_excluded()) {
+        header('Cache-Control: private, no-store');
+        return null;
+    }
     $agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || $agent === '' ||
         preg_match('/bot|spider|crawler|slurp|facebookexternalhit|bingpreview|googleother|google-inspectiontool|headlesschrome|lighthouse/i', $agent)) return null;
